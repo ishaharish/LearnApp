@@ -1,0 +1,233 @@
+<div class="container-fluid vh-100 p-2 p-md-4" style="background-color: #d9f0f9;">
+
+  <div class="row g-0 h-100 bg-white shadow-sm overflow-hidden" style="border-radius: 2rem;">
+
+    <aside class="col-lg-2 d-flex flex-column p-4 border-end">
+      <div class="mb-5 d-flex align-items-center gap-2">
+        <div class="rounded-circle d-flex justify-content-center align-items-center"
+             style="width: 35px; height: 35px; border: 2px solid #000;">
+          <div class="rounded-circle bg-primary" style="width: 15px; height: 15px;"></div>
+        </div>
+        <h5 class="fw-bold mb-0">LearningApp</h5>
+      </div>
+
+      <nav class="nav flex-column gap-3 mb-auto">
+        <a routerLink="/student-dashboard"
+           class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2"
+           routerLinkActive="text-dark fw-bold" [routerLinkActiveOptions]="{exact:true}"
+           style="color: #888;">
+          <i class="bi bi-grid fs-5"></i> Dashboard
+        </a>
+        <a routerLink="/student/internships"
+           class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2"
+           routerLinkActive="text-dark fw-bold" style="color: #888;">
+          <i class="bi bi-folder-fill fs-5"></i> Internships
+        </a>
+        <a routerLink="/student/applications"
+           class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2"
+           routerLinkActive="text-dark fw-bold" style="color: #888;">
+          <i class="bi bi-calendar fs-5"></i> My Status
+        </a>
+        <a routerLink="/student/materials"
+           class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2"
+           routerLinkActive="text-dark fw-bold" style="color: #888;">
+          <i class="bi bi-book fs-5"></i> Classroom
+        </a>
+        <a routerLink="/student/feedback"
+           class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2"
+           routerLinkActive="text-dark fw-bold" style="color: #888;">
+          <i class="bi bi-chat-left fs-5"></i> Feedback
+        </a>
+        <a routerLink="/student/profile"
+           class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2"
+           routerLinkActive="text-dark fw-bold" style="color: #888;">
+          <i class="bi bi-person fs-5"></i> Profile
+        </a>
+      </nav>
+
+      <div class="mt-auto d-flex align-items-center gap-2 pt-3">
+        <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center fw-bold"
+             style="width: 35px; height: 35px;">
+          {{ userName.charAt(0).toUpperCase() }}
+        </div>
+        <div class="overflow-hidden flex-grow-1">
+          <h6 class="mb-0 small fw-bold text-truncate">{{ userName }}</h6>
+          <small class="text-muted d-block text-truncate" style="font-size: 0.7rem;">Student</small>
+        </div>
+        <button class="btn btn-link p-0 text-muted" (click)="logout()" title="Logout">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </div>
+    </aside>
+
+    <main class="col-lg-7 p-4 p-lg-5 overflow-auto h-100">
+
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">My Applications</h2>
+        <div class="d-flex gap-3 text-secondary">
+          <i class="bi bi-search fs-5" style="cursor: pointer;"></i>
+          <i class="bi bi-bell fs-5" style="cursor: pointer;"></i>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="rounded-3 p-3 text-center" style="background:#f0f4ff;">
+            <div class="fw-bold fs-4">{{ stats.total }}</div>
+            <small class="text-muted">Total Applied</small>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="rounded-3 p-3 text-center" style="background:#fff8e1;">
+            <div class="fw-bold fs-4 text-warning">{{ stats.pending }}</div>
+            <small class="text-muted">Pending</small>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="rounded-3 p-3 text-center" style="background:#e8f5e9;">
+            <div class="fw-bold fs-4 text-success">{{ stats.accepted }}</div>
+            <small class="text-muted">Accepted</small>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="rounded-3 p-3 text-center" style="background:#fde8e8;">
+            <div class="fw-bold fs-4 text-danger">{{ stats.rejected }}</div>
+            <small class="text-muted">Rejected</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-4 mb-4 border-bottom pb-2">
+        <a href="#"
+           [class]="activeTab === 'active' ? 'text-dark fw-bold text-decoration-none' : 'text-muted text-decoration-none'"
+           (click)="setTab('active'); $event.preventDefault()">Active</a>
+        <a href="#"
+           [class]="activeTab === 'completed' ? 'text-dark fw-bold text-decoration-none' : 'text-muted text-decoration-none'"
+           (click)="setTab('completed'); $event.preventDefault()">Completed</a>
+      </div>
+
+      @if (isLoading) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary"></div>
+        </div>
+      } @else if (filteredApplications.length === 0) {
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+          No applications yet. <a routerLink="/student/internships">Browse internships →</a>
+        </div>
+      } @else {
+        <div class="row g-3 mb-5">
+          @for (app of filteredApplications; track app.applicationId) {
+            <div class="col-md-4">
+              <div class="card h-100 text-white border-0 shadow-sm" style="background-color: #1a233a; border-radius: 1.5rem;">
+                <div class="card-body d-flex flex-column p-4 position-relative overflow-hidden">
+                  <i class="bi bi-bezier position-absolute text-white opacity-25"
+                     style="font-size: 6rem; top: -20px; right: -20px;"></i>
+                  <small class="text-white-50 mt-auto">{{ app.internship?.domain || app.Domain }}</small>
+                  <h5 class="fw-bold mb-3">{{ app.internship?.title || app.Title }}</h5>
+                  <div class="progress mt-2" style="height: 4px; background-color: rgba(255,255,255,0.2);">
+                    <div class="progress-bar bg-info"
+                         [style.width]="app.status === 'Accepted' ? '100%' : app.status === 'Rejected' ? '30%' : '60%'">
+                    </div>
+                  </div>
+                  <small class="mt-2 fw-bold" [class]="getStatusColor(app.status)">{{ app.status }}</small>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <h4 class="fw-bold mb-4">Other Opportunities</h4>
+      <!-- Search bar for Other Opportunities -->
+      <div class="input-group mb-3" style="max-width: 400px;">
+        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+        <input type="text" class="form-control bg-light border-start-0" placeholder="Search internships..." [(ngModel)]="opportunitySearch" (ngModelChange)="filterOpportunities()">
+        <button *ngIf="opportunitySearch" class="btn btn-light border" (click)="opportunitySearch=''; filterOpportunities()"><i class="bi bi-x"></i></button>
+      </div>
+      <div class="d-flex flex-column gap-3">
+        <!-- Use filteredOpportunities instead of eligibleInternships -->
+        @for (item of filteredOpportunities; track item.internshipId) {
+          <div class="card border border-light shadow-sm" style="border-radius: 1.25rem;">
+            <div class="card-body p-3 d-flex align-items-center gap-3">
+              <div class="rounded-4 d-flex justify-content-center align-items-center flex-shrink-0"
+                   style="width: 80px; height: 80px; background-color: #d1fae5;">
+                <i class="bi bi-briefcase fs-3 text-success opacity-50"></i>
+              </div>
+              <div class="flex-grow-1">
+                <small class="text-muted fw-semibold">{{ item.domain }}</small>
+                <h5 class="fw-bold mb-2">{{ item.title }}</h5>
+                <div class="d-flex gap-4 small text-muted">
+                  <span><i class="bi bi-clock me-1"></i>{{ item.duration }}</span>
+                  <span><i class="bi bi-award me-1"></i>Req: {{ item.minCgpa }} CGPA</span>
+                </div>
+              </div>
+              <div class="d-flex flex-column align-items-end gap-2">
+                <span class="badge rounded-pill"
+                      [class]="item.deadlineDays < 7 ? 'bg-danger' : 'bg-light text-dark border'">
+                  {{ item.deadlineDays }}d left
+                </span>
+                <button class="btn btn-sm btn-dark rounded-pill px-3" (click)="applyToPosition(item.internshipId)">
+                  Apply
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+        @if (!isLoading && filteredOpportunities.length === 0) {
+          <p class="text-muted small text-center py-3">No new eligible internships at this time.</p>
+        }
+      </div>
+
+    </main>
+
+    <aside class="col-lg-3 p-4 p-lg-5 border-start bg-white d-flex flex-column overflow-auto h-100">
+
+      @if (eligibleInternships.length > 0) {
+        <div class="w-100 mb-4 position-relative rounded-4 d-flex justify-content-center align-items-center"
+             style="height: 220px; background-color: #cffafe; overflow: hidden;">
+          <i class="bi bi-stars text-info opacity-25"
+             style="font-size: 8rem; position: absolute; right: -20px; bottom: -30px;"></i>
+          <span class="badge bg-dark text-white rounded-pill px-3 py-2 position-absolute shadow"
+                style="bottom: 15px; right: 15px; font-size: 1rem;">Premium</span>
+        </div>
+
+        <h3 class="fw-bold mb-2">{{ eligibleInternships[0].domain }}</h3>
+        <p class="text-muted small mb-4">
+          You strictly meet the academic requirements for this priority placement track based on your profile.
+        </p>
+
+        <ul class="list-unstyled small text-secondary mb-4">
+          <li class="mb-2"><i class="bi bi-check2 text-dark fw-bold me-2"></i>Duration: {{ eligibleInternships[0].duration }}</li>
+          <li class="mb-2"><i class="bi bi-check2 text-dark fw-bold me-2"></i>Meets {{ eligibleInternships[0].minCgpa }}+ CGPA Criteria</li>
+          <li class="mb-2"><i class="bi bi-check2 text-dark fw-bold me-2"></i>
+            {{ eligibleInternships[0].maxBacklogs === 0 ? 'Verified Zero Backlogs Required' : 'Max ' + eligibleInternships[0].maxBacklogs + ' Backlogs Allowed' }}
+          </li>
+        </ul>
+
+        <div class="d-flex justify-content-between text-center mb-4 mt-auto">
+          <div>
+            <h5 class="fw-bold mb-0">{{ eligibleInternships[0].slotsLeft }}</h5>
+            <small class="text-muted">Slots Left</small>
+          </div>
+          <div class="border-start"></div>
+          <div>
+            <h5 class="fw-bold mb-0">{{ eligibleInternships[0].maxSlots }}</h5>
+            <small class="text-muted">Total Cap</small>
+          </div>
+        </div>
+
+        <button class="btn btn-dark w-100 rounded-pill py-3 fw-bold mt-2 shadow-sm" (click)="applyToPosition(eligibleInternships[0].internshipId)">
+          Apply Now
+        </button>
+      } @else {
+        <div class="text-center text-muted mt-5">
+          <i class="bi bi-briefcase fs-1 d-block mb-3"></i>
+          <p class="small">No eligible internships available right now.</p>
+        </div>
+      }
+
+    </aside>
+
+  </div>
+</div>

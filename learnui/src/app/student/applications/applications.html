@@ -1,0 +1,179 @@
+<div class="container-fluid vh-100 p-2 p-md-4" style="background-color:#d9f0f9;">
+  <div class="row g-0 h-100 bg-white shadow-sm overflow-hidden" style="border-radius:2rem;">
+    <aside class="col-lg-2 d-flex flex-column p-4 border-end">
+      <div class="mb-5 d-flex align-items-center gap-2">
+        <div class="rounded-circle d-flex justify-content-center align-items-center" style="width:35px;height:35px;border:2px solid #000;">
+          <div class="rounded-circle bg-primary" style="width:15px;height:15px;"></div>
+        </div>
+        <h5 class="fw-bold mb-0">InternConnect</h5>
+      </div>
+      <nav class="nav flex-column gap-3 mb-auto">
+        <a routerLink="/student-dashboard" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-grid fs-5"></i> Dashboard</a>
+        <a routerLink="/student/internships" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-folder-fill fs-5"></i> Internships</a>
+        <a routerLink="/student/applications" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2 text-dark fw-bold" style="color:#888;"><i class="bi bi-calendar fs-5"></i> My Status</a>
+        <a routerLink="/student/materials" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-book fs-5"></i> Classroom</a>
+        <a routerLink="/student/feedback" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-chat-left fs-5"></i> Feedback</a>
+        <a routerLink="/student/profile" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-person fs-5"></i> Profile</a>
+      </nav>
+      <div class="mt-auto d-flex align-items-center gap-2 pt-3">
+        <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center fw-bold" style="width:35px;height:35px;">{{ userName.charAt(0).toUpperCase() }}</div>
+        <div class="overflow-hidden flex-grow-1">
+          <h6 class="mb-0 small fw-bold text-truncate">{{ userName }}</h6>
+          <small class="text-muted" style="font-size:.7rem;">Student</small>
+        </div>
+        <button class="btn btn-link p-0 text-muted" (click)="logout()"><i class="bi bi-box-arrow-right"></i></button>
+      </div>
+    </aside>
+
+    <main class="col-lg-10 p-4 p-lg-5 overflow-auto h-100">
+      <h2 class="fw-bold mb-1">My Applications</h2>
+      <p class="text-muted small mb-4">Track the status of your internship applications</p>
+
+      @if (isLoading) {
+        <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+      } @else if (applications.length === 0) {
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+          <h5>No applications yet</h5>
+          <p class="small">Browse internships and apply to get started.</p>
+          <a routerLink="/student/internships" class="btn btn-dark rounded-pill px-4">Browse Internships →</a>
+        </div>
+      } @else {
+        <div class="d-flex flex-column gap-3">
+          @for (app of applications; track app.applicationId) {
+            <div class="card border-0 shadow-sm" style="border-radius:1.25rem;">
+              <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-4">
+                  <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width:56px;height:56px;background:#f0f4ff;">
+                    <i class="bi bi-briefcase-fill fs-3 text-primary"></i>
+                  </div>
+                  <div class="flex-grow-1">
+                    <p class="text-muted small fw-semibold mb-0">{{ app.internship?.domain || app.domain || 'General' }}</p>
+                    <h5 class="fw-bold mb-1">{{ app.internship?.title || app.title || 'Internship Assignment Track' }}</h5>
+                    <div class="d-flex gap-3 small text-muted">
+                      <span><i class="bi bi-clock me-1"></i>{{ app.internship?.duration || app.duration || 'N/A' }}</span>
+                      <span><i class="bi bi-calendar3 me-1"></i>Applied {{ app.appliedAt | date:'dd MMM yyyy' }}</span>
+                    </div>
+                  </div>
+                  <div class="d-flex flex-column align-items-end gap-2">
+                    <span class="badge rounded-pill px-3 py-2 fs-6" [class]="statusClass(app.status)">
+                      <i class="bi me-1" [class]="statusIcon(app.status)"></i>{{ app.status }}
+                    </span>
+                    @if (app.status === 'Accepted' || app.status === 'accepted') {
+                      <a [routerLink]="['/student/materials']" [queryParams]="{internshipId: app.internship?.internshipId}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                        <i class="bi bi-book me-1"></i>Study Materials
+                      </a>
+                    }
+                    
+                    @if (app.status === 'Completed' || app.status === 'completed' || app.certificateUrl) {
+                      <button (click)="viewCertificate(app)" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-sm" style="transition: all 0.2s;">
+                        <i class="bi bi-award-fill me-1"></i>View Certificate
+                      </button>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </main>
+  </div>
+</div>
+
+<div *ngIf="selectedCert" class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center animate-fade" style="background: rgba(15, 23, 42, 0.6); z-index: 2000; backdrop-filter: blur(4px);">
+  
+  <div class="bg-white p-4 p-md-5 shadow-lg position-relative border" style="border-radius:24px; max-width:920px; width:92%;">
+    
+    <div class="position-relative border shadow-inner" style="background:#fafafa; border-radius:12px; overflow:hidden; min-height:500px; border: 1px solid #e2e8f0;">
+      
+      <div class="position-absolute" style="top:0; left:0; pointer-events:none; width:220px; height:220px;">
+        <svg viewBox="0 0 200 200" width="100%" height="100%">
+          <polygon points="0,0 160,0 0,160" fill="#0d8ca1" />
+          <polygon points="0,0 120,0 0,120" fill="#1a233a" />
+          <line x1="0" y1="175" x2="175" y2="0" stroke="#0d8ca1" stroke-width="6" />
+          <line x1="0" y1="190" x2="190" y2="0" stroke="#1a233a" stroke-width="3" />
+        </svg>
+      </div>
+
+      <div class="position-absolute" style="bottom:0; right:0; pointer-events:none; width:220px; height:220px;">
+        <svg viewBox="0 0 200 200" width="100%" height="100%">
+          <polygon points="200,200 40,200 200,40" fill="#0d8ca1" />
+          <polygon points="200,200 80,200 200,80" fill="#1a233a" />
+          <line x1="25" y1="200" x2="200" y2="25" stroke="#0d8ca1" stroke-width="6" />
+          <line x1="10" y1="200" x2="200" y2="10" stroke="#1a233a" stroke-width="3" />
+        </svg>
+      </div>
+
+      <div class="p-4 p-md-5 position-relative d-flex flex-column justify-content-between" style="z-index: 10; min-height:500px;">
+        
+        <div class="d-flex justify-content-between align-items-start px-md-4 pt-md-2">
+          <div class="d-flex align-items-start gap-3">
+            <div class="d-flex flex-column align-items-center" style="width: 70px;">
+              <div class="position-relative d-flex align-items-center justify-content-center" style="height: 65px;">
+                <i class="bi bi-patch-check-fill" style="color: #1a233a; font-size: 4rem;"></i>
+                <i class="bi bi-circle" class="position-absolute text-white" style="font-size: 1.5rem; top:20px;"></i>
+              </div>
+              <div class="d-flex gap-1" style="margin-top: -8px;">
+                <div style="width: 12px; height: 30px; background: #0d8ca1; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);"></div>
+                <div style="width: 12px; height: 30px; background: #0d8ca1; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);"></div>
+              </div>
+            </div>
+            
+            <div class="pt-1">
+              <h1 class="fw-extrabold m-0 text-uppercase tracking-wider" style="font-family: 'Playfair Display', Georgia, serif; color: #1a233a; font-size: 1.9rem; font-weight: 800; letter-spacing: 1px;">Certificate of Completion</h1>
+              <p class="text-muted small text-uppercase fw-bold m-0" style="font-family: sans-serif; letter-spacing: 1.5px; font-size: 0.75rem;">This Document Verifies That</p>
+            </div>
+          </div>
+          
+          <div class="text-end">
+            <h4 class="fw-bold m-0" style="font-family: sans-serif; color: #1a233a; letter-spacing: -0.5px;">InternConnect</h4>
+            <span class="badge bg-dark text-white rounded-0 px-2" style="font-size: 0.55rem; letter-spacing: 1px;">OFFICIAL ISSUER</span>
+          </div>
+        </div>
+
+        <div class="text-center my-4 px-md-5">
+          <h2 class="fw-bold pb-2 px-4 d-inline-block" style="font-family: 'Playfair Display', Georgia, serif; font-size: 3.2rem; color: #1a233a; border-bottom: 2px solid #0d8ca1; font-style: italic;">
+            {{ userName }}
+          </h2>
+          
+          <p class="text-secondary mx-auto mt-4 mb-0 lh-lg" style="max-width: 620px; font-size: 1.1rem; font-family: 'Open Sans', sans-serif;">
+            For successfully completing the placement track program in 
+            <strong class="text-dark fw-bold">[{{ selectedCert?.internship?.title || selectedCert?.title || 'Internship Track Program' }}]</strong> 
+            within the 
+            <span class="badge bg-white text-dark border px-2 py-1 small fw-bold" style="border-color: #cbd5e1 !important;">{{ selectedCert?.internship?.domain || selectedCert?.domain || 'General' }}</span> Department Cluster.
+          </p>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-end px-md-4 mt-2">
+          <div class="text-start">
+            <div class="d-inline-block text-center">
+              <span style="font-family: 'Brush Script MT', cursive; font-size: 1.6rem; color: #1a233a;" class="d-block mb-0">InternConnect Team</span>
+              <div style="width: 180px; height: 1px; background-color: #1a233a;" class="my-1"></div>
+              <div class="small text-muted fw-bold text-uppercase" style="font-size: 0.65rem; letter-spacing: 1px; font-family: sans-serif;">Verified Registration Officer</div>
+            </div>
+          </div>
+          
+          <div class="text-end">
+            <div class="d-inline-flex align-items-center bg-white p-2 border rounded shadow-sm gap-2">
+              <div class="text-start">
+                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 0.55rem; letter-spacing: 0.5px; font-family: sans-serif; line-height: 1.2;">Scan Token<br>To Verify</small>
+              </div>
+              <img [src]="qrCodeUrl" alt="Security QR Token" style="width: 75px; height: 75px; object-fit: contain;" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-4">
+      <button class="btn btn-dark btn-sm rounded-pill px-4 d-flex align-items-center gap-2 shadow-sm" (click)="shareToLinkedIn()">
+        <i class="bi bi-linkedin text-info"></i> Share Achievement on LinkedIn
+      </button>
+      <button class="btn-close bg-light shadow-sm p-2 rounded-circle" (click)="closeCertificate()"></button>
+    </div>
+
+  </div>
+</div>

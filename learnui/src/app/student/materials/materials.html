@@ -1,0 +1,217 @@
+<div class="container-fluid vh-100 p-2 p-md-4" style="background-color:#d9f0f9;">
+  <div class="row g-0 h-100 bg-white shadow-sm overflow-hidden" style="border-radius:2rem;">
+    
+    <!-- ── LEFT NAVIGATION PANEL SIDEBAR ────────────────────────────────────────── -->
+    <aside class="col-lg-2 d-flex flex-column p-4 border-end">
+      <div class="mb-5 d-flex align-items-center gap-2">
+        <div class="rounded-circle d-flex justify-content-center align-items-center" style="width:35px;height:35px;border:2px solid #000;">
+          <div class="rounded-circle bg-primary" style="width:15px;height:15px;"></div>
+        </div>
+        <h5 class="fw-bold mb-0">InternConnect</h5>
+      </div>
+      <nav class="nav flex-column gap-3 mb-auto">
+        <a routerLink="/student-dashboard" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-grid fs-5"></i> Dashboard</a>
+        <a routerLink="/student/internships" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-folder-fill fs-5"></i> Internships</a>
+        <a routerLink="/student/applications" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-calendar fs-5"></i> My Status</a>
+        <a routerLink="/student/materials" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2 text-dark fw-bold" style="color:#888;"><i class="bi bi-book-fill fs-5"></i> Classroom</a>
+        <a routerLink="/student/feedback" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-chat-left fs-5"></i> Feedback</a>
+        <a routerLink="/student/profile" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-person fs-5"></i> Profile</a>
+      </nav>
+      <div class="mt-auto d-flex align-items-center gap-2 pt-3">
+        <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center fw-bold" style="width:35px;height:35px;">{{ userName.charAt(0).toUpperCase() }}</div>
+        <div class="overflow-hidden flex-grow-1">
+          <h6 class="mb-0 small fw-bold text-truncate">{{ userName }}</h6>
+          <small class="text-muted" style="font-size:.7rem;">Student</small>
+        </div>
+        <button class="btn btn-link p-0 text-muted" (click)="logout()"><i class="bi bi-box-arrow-right"></i></button>
+      </div>
+    </aside>
+
+    <!-- ── RIGHT CONTENT DISPLAY CONTROLLER ────────────────────────────────────── -->
+    <main class="col-lg-10 h-100 d-flex flex-column overflow-hidden" style="background: #f8fafc;">
+      
+      <!-- SUBHEADER DASHBOARD HEADLINE & METRIC SLOTS -->
+      <div class="p-4 p-lg-5 pb-3 border-bottom bg-white shadow-sm">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-4">
+          <div>
+            <h2 class="fw-bold mb-1">Academic Classroom</h2>
+            <p class="text-muted small mb-0">Study resources and benchmarks for your active placements</p>
+          </div>
+          <!-- 🟢 REMOVED: The top-right metric badge block is completely cleared out now! -->
+        </div>
+
+        <div *ngIf="internshipId && !noAccess && !isLoading" class="d-flex gap-2 mt-4 pt-1">
+          <button (click)="activeTab = 'materials'" class="btn custom-classroom-tab-btn" [class.tab-selected]="activeTab === 'materials'">
+            <i class="bi bi-journal-text me-2"></i>Study Materials
+          </button>
+          <button (click)="activeTab = 'assessment'; loadCourseAssessment(internshipId!)" class="btn custom-classroom-tab-btn" [class.tab-selected]="activeTab === 'assessment'">
+            <i class="bi bi-shield-check me-2"></i>Take Assessment
+          </button>
+        </div>
+      </div>
+
+      <div class="d-flex flex-grow-1 overflow-hidden h-100">
+        
+        <!-- SIDEBAR MULTI-TRACK ENROLLMENTS LIST -->
+        <div *ngIf="!isLoading && !noAccess && acceptedInternships.length > 1" class="col-md-3 bg-white border-end p-3 overflow-auto">
+          <span class="text-muted small fw-bold text-uppercase tracking-wider px-2 d-block mb-3" style="font-size:0.65rem; letter-spacing:0.5px;">Active Enrollments</span>
+          <div class="d-flex flex-column gap-2">
+            <button *ngFor="let item of acceptedInternships" 
+                    (click)="selectActiveTrack(item.internship.internshipId)"
+                    class="btn border-0 text-start track-item-btn p-3 rounded-4 transition-all w-100"
+                    [class.track-item-selected]="internshipId === item.internship.internshipId">
+              <span class="badge mb-2 d-inline-block" [class]="internshipId === item.internship.internshipId ? 'bg-white text-dark' : 'bg-primary text-white'">{{ item.internship?.domain || 'Development' }}</span>
+              <h6 class="fw-bold mb-1 text-truncate" [class.text-white]="internshipId === item.internship.internshipId">{{ item.internship?.title }}</h6>
+              <small class="text-muted small" [class.text-white-50]="internshipId === item.internship.internshipId">{{ trackProgressMap[item.internship.internshipId] || 0 }}% Completed</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- MAIN SUB-VIEW WRAPPER -->
+        <div class="flex-grow-1 p-4 p-lg-5 overflow-auto h-100 bg-white">
+          
+          <div *ngIf="isLoading" class="text-center py-5 my-5">
+            <div class="spinner-border text-primary"></div>
+          </div>
+
+          <div *ngIf="!isLoading && noAccess" class="text-center py-5 my-5 text-muted max-w-sm mx-auto" style="max-width:420px;">
+            <i class="bi bi-lock-fill fs-1 text-warning mb-3 d-block"></i>
+            <h5 class="fw-bold text-dark">Classroom Environment Locked</h5>
+            <p class="small text-secondary lh-base">Study documentation and execution paths appear once your open position tracker is verified and moves to an approved status frame.</p>
+            <a routerLink="/student/applications" class="btn btn-dark rounded-pill btn-sm px-4 shadow-sm">Check Status Routes →</a>
+          </div>
+
+          <div *ngIf="!isLoading && !noAccess">
+            
+            <!-- ── VIEW PANEL A: LEARNING ROADMAP TIMELINE + SAVE BUTTON ──────────────── -->
+            <div *ngIf="activeTab === 'materials'" class="animate-fade">
+              <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2 flex-wrap gap-3">
+                <h4 class="fw-bold text-dark m-0 d-flex align-items-center gap-2" style="font-size:1.25rem;">
+                  <i class="bi bi-compass text-info"></i> Syllabus Learning Roadmap — <span class="text-muted font-normal small">{{ selectedInternshipTitle }}</span>
+                </h4>
+                
+                <!-- 🟢 ADDED: SAVE PROGRESS SNAPSHOTS ACTION CALL BUTTON -->
+                <button (click)="saveCurrentProgressSnapshot()" type="button" class="btn btn-info text-white rounded-pill px-4 btn-sm fw-bold shadow-sm d-flex align-items-center gap-1">
+                  <i class="bi bi-cloud-check-fill fs-6"></i> Save Progress Settings
+                </button>
+              </div>
+
+              <div class="roadmap-timeline position-relative ps-4 ms-2">
+                <div *ngFor="let ch of currentChapters; let i = index" class="roadmap-node position-relative pb-4">
+                  
+                  <div class="position-absolute node-badge border shadow-sm d-flex align-items-center justify-content-center rounded-circle cursor-pointer"
+                       [class.bg-success]="ch.isCompleted" [class.border-success]="ch.isCompleted"
+                       [class.bg-white]="!ch.isCompleted" [class.border-secondary]="!ch.isCompleted"
+                       (click)="toggleModuleProgress(ch)">
+                    <i class="bi text-white" [class.bi-check-lg]="ch.isCompleted" [class.bi-circle]="!ch.isCompleted" style="font-size:0.75rem;"></i>
+                  </div>
+
+                  <div class="card border-0 shadow-sm rounded-4 p-4 timeline-card ms-3" style="background:#fafafa; border:1px solid #f1f5f9 !important;">
+                    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                      <div class="flex-grow-1">
+                        <span class="badge bg-light text-secondary border px-2 py-1 mb-2 tracking-wide font-monospace" style="font-size:0.65rem;">STAGE MODULE 0{{ i + 1 }}</span>
+                        <h5 class="fw-bold mb-1 text-dark" [class.completed-text-strike]="ch.isCompleted">{{ ch.title }}</h5>
+                        <p class="text-secondary small mb-0 lh-base" style="max-width:700px;">{{ ch.description }}</p>
+                        <small *ngIf="ch.uploadedAt" class="text-muted d-block mt-2" style="font-size:0.7rem;"><i class="bi bi-clock me-1"></i>Resource updated: {{ ch.uploadedAt | date:'dd MMM yyyy' }}</small>
+                      </div>
+
+                      <div class="text-md-end pt-1">
+                        <a *ngIf="ch.fileUrl" [href]="ch.fileUrl" target="_blank" class="btn btn-sm btn-outline-dark rounded-pill px-3 d-inline-flex align-items-center gap-1 shadow-sm font-sans" style="font-size:0.75rem; font-weight:600;">
+                          <i class="bi bi-cloud-arrow-down-fill fs-6 text-primary"></i> Download Source
+                        </a>
+                        <span *ngIf="!ch.fileUrl" class="badge bg-white text-muted border rounded-pill px-3 py-2 small" style="font-size:0.7rem;"><i class="bi bi-journal-text me-1"></i> Reading Node</span>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- ── VIEW PANEL B: LIVE GRADING EXAM LAYER ────────────────────────── -->
+            <div *ngIf="activeTab === 'assessment'" class="animate-fade">
+              
+              <div *ngIf="!quizProfile" class="text-center py-5 text-muted max-w-md mx-auto" style="max-width:550px;">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center p-4 mb-4 shadow-sm" style="width:80px; height:80px; background: rgba(245, 158, 11, 0.1);">
+                  <i class="bi bi-shield-lock-fill text-warning fs-1"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-2">Technical Validation Assessment</h4>
+                <p class="text-secondary small lh-lg">
+                  There is no active assessment published for this track level workspace profile yet.
+                </p>
+              </div>
+
+              <div *ngIf="quizProfile" class="mx-auto" style="max-width: 760px;">
+                
+                <div class="border-bottom pb-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                  <div>
+                    <span class="text-primary small fw-bold font-monospace text-uppercase" style="font-size: 0.65rem;">Course Competency Evaluation</span>
+                    <h4 class="fw-bold text-dark m-0">{{ quizProfile.title }}</h4>
+                  </div>
+                  <span class="badge bg-light text-dark border p-2 rounded-3">Passing Target: {{ quizProfile.minimumPassingScore }}%</span>
+                </div>
+
+                <!-- 🟢 UPDATED WORKFLOW CONTAINER: RENDERS COMPLETED ACTION SWITCH OVER LINK -->
+                <div *ngIf="hasSubmittedQuiz" class="card border-0 p-4 rounded-4 mb-4 shadow-sm" [style.background]="quizPassed ? '#f0fdf4' : '#fef2f2'" [style.border]="quizPassed ? '1px solid #bbf7d0 !important' : '1px solid #fecaca !important'">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                      <h5 class="fw-bold m-0" [class.text-success]="quizPassed" [class.text-danger]="!quizPassed">
+                        <i class="bi" [class.bi-patch-check-fill]="quizPassed" [class.bi-exclamation-octagon-fill]="!quizPassed"></i>
+                        Evaluation Finished — Score: {{ quizScore }}%
+                      </h5>
+                      <p class="small text-muted m-0 mt-1">Review your evaluated metrics choice breakdown grid above.</p>
+                    </div>
+
+                    <!-- 🟢 DYNAMIC ACTION WORKFLOW BUTTON: SENT TO 'COMPLETED' UNDER ADMIN INDEX PERMANENTLY -->
+                    <div *ngIf="quizPassed">
+                      <button *ngIf="!completionSuccessMessage" (click)="submitFinalPlacementCompletion()" [disabled]="isSubmittingCompletion" type="button" class="btn btn-success rounded-pill font-sans fw-bold btn-sm px-4 shadow-sm animate-fade">
+                        <span *ngIf="!isSubmittingCompletion"><i class="bi bi-file-earmark-check-fill me-1"></i> Claim Placement Completion</span>
+                        <span *ngIf="isSubmittingCompletion" class="spinner-border spinner-border-sm me-1"></span>
+                      </button>
+                      <span *ngIf="completionSuccessMessage" class="badge bg-success text-white px-3 py-2 rounded-pill shadow-sm fw-bold animate-fade" style="font-size:0.85rem;">
+                        <i class="bi bi-patch-check-fill me-1"></i> TRACK COMPLETED
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- CARDS -->
+                <div class="d-flex flex-column gap-4">
+                  <div *ngFor="let item of quizQuestions; let idx = index" class="card border p-4 shadow-sm rounded-4 bg-white" style="border-color: #e2e8f0 !important;">
+                    <h6 class="fw-bold text-dark mb-3 font-sans d-flex gap-2 align-items-start" style="font-size: 1.05rem; line-height: 1.5;">
+                      <span class="text-secondary font-monospace">{{ idx + 1 }}.</span> {{ item.questionText }}
+                    </h6>
+
+                    <div class="d-flex flex-column gap-2">
+                      <div (click)="selectOption(item.questionId, 'A')" class="p-3 border rounded-pill cursor-pointer d-flex align-items-center gap-3 option-select-row" [class.selected-quiz-opt]="studentAnswers[item.questionId] === 'A'">
+                        <span class="badge rounded-circle border text-dark bg-light font-monospace d-flex align-items-center justify-content-center" style="width:24px; height:24px;">A</span> {{ item.optionA }}
+                      </div>
+                      <div (click)="selectOption(item.questionId, 'B')" class="p-3 border rounded-pill cursor-pointer d-flex align-items-center gap-3 option-select-row" [class.selected-quiz-opt]="studentAnswers[item.questionId] === 'B'">
+                        <span class="badge rounded-circle border text-dark bg-light font-monospace d-flex align-items-center justify-content-center" style="width:24px; height:24px;">B</span> {{ item.optionB }}
+                      </div>
+                      <div *ngIf="item.optionC" (click)="selectOption(item.questionId, 'C')" class="p-3 border rounded-pill cursor-pointer d-flex align-items-center gap-3 option-select-row" [class.selected-quiz-opt]="studentAnswers[item.questionId] === 'C'">
+                        <span class="badge rounded-circle border text-dark bg-light font-monospace d-flex align-items-center justify-content-center" style="width:24px; height:24px;">C</span> {{ item.optionC }}
+                      </div>
+                      <div *ngIf="item.optionD" (click)="selectOption(item.questionId, 'D')" class="p-3 border rounded-pill cursor-pointer d-flex align-items-center gap-3 option-select-row" [class.selected-quiz-opt]="studentAnswers[item.questionId] === 'D'">
+                        <span class="badge rounded-circle border text-dark bg-light font-monospace d-flex align-items-center justify-content-center" style="width:24px; height:24px;">D</span> {{ item.optionD }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-end mt-4 pt-2" *ngIf="!hasSubmittedQuiz">
+                  <button (click)="submitExamScript()" type="button" class="btn btn-dark rounded-pill px-5 py-2.5 font-sans fw-bold shadow-sm">Submit Exam Script</button>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>

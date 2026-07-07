@@ -1,0 +1,144 @@
+<div class="min-vh-100 py-4 px-3 px-md-4" style="background-color: #0D1B2A; color: #e0e8f0;">
+
+  <div class="mb-4">
+    <h4 class="fw-bold mb-1" style="color:#4A90D9;">
+      <i class="bi bi-chat-left-dots-fill me-2"></i>Feedback Manager
+    </h4>
+    <p class="text-white-50 mb-0 small">Review candidate evaluation metrics and intern experience logs dynamically.</p>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger rounded-3 d-flex align-items-center gap-2 mb-3" role="alert" style="background-color: rgba(220, 53, 69, 0.2); border: 1px solid #dc3545; color: #f87171;">
+    <i class="bi bi-exclamation-triangle-fill"></i><span>{{ errorMessage }}</span>
+    <button type="button" class="btn-close ms-auto shadow-none btn-close-white" (click)="errorMessage=''"></button>
+  </div>
+
+  <div class="card rounded-4 border-0 mb-4 shadow-lg bg-white">
+    <div class="card-header border-0 px-4 pt-3 pb-2 bg-light rounded-top-4">
+      <h6 class="fw-bold mb-0" style="color: #000000 !important;">
+        <i class="bi bi-table me-2" style="color:#4A90D9;"></i>Active Internship Programs
+      </h6>
+    </div>
+    <div class="card-body p-0 bg-white rounded-bottom-4">
+
+      <div *ngIf="loadingInternships" class="text-center py-5">
+        <div class="spinner-border" style="color:#4A90D9;" role="status"></div>
+        <p class="mt-3 text-dark small">Loading programs list...</p>
+      </div>
+
+      <div *ngIf="!loadingInternships && internships.length === 0" class="text-center py-5 text-muted">
+        <i class="bi bi-briefcase fs-1 d-block mb-2 text-muted"></i>No internships registered.
+      </div>
+
+      <div *ngIf="!loadingInternships && internships.length > 0" class="table-responsive">
+        <table class="table table-hover mb-0" style="color: #000000 !important; background-color: #ffffff !important;">
+          <thead class="table-light">
+            <tr>
+              <th class="px-4 py-3 fw-bold small border-0 text-white" style="color: #000000 !important; font-weight: 700; width: 50%;">Internship Program Name</th>
+              <th class="py-3 fw-bold small border-0 text-white" style="color: #000000 !important; font-weight: 700; width: 25%;">Domain Stream</th>
+              <th class="py-3 pe-4 fw-bold small border-0 text-end text-white" style="color: #000000 !important; font-weight: 700; width: 25%;">Student Logs Summary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of internships" style="border-color: #e2e8f0; background-color: #ffffff !important;"
+                [class.table-active-row]="selectedId === (item.internshipId || item.InternshipId)">
+              
+              <td class="px-4 py-3 align-middle" style="color: #000000 !important;">
+                <div class="fw-bold" style="color: #000000 !important; font-size: 0.95rem;">{{ item.title }}</div>
+                <div class="small mt-0.5" style="font-size: 0.72rem; color: #4b5563 !important;">ID: #00{{ item.internshipId || item.InternshipId }}</div>
+              </td>
+              
+              <td class="py-3 align-middle" style="color: #000000 !important;">
+                <span class="badge rounded-pill px-3 py-1.5 font-sans" style="background: rgba(74,144,217,0.15); color: #0d47a1; font-weight: 700;">
+                  {{ item.domain }}
+                </span>
+              </td>
+              
+              <td class="py-3 pe-4 align-middle text-end">
+                <button class="btn btn-sm rounded-pill px-4 fw-bold transition-all"
+                        [style.background]="selectedId === (item.internshipId || item.InternshipId) ? '#4A90D9' : 'rgba(74,144,217,0.1)'"
+                        [style.color]="selectedId === (item.internshipId || item.InternshipId) ? '#ffffff' : '#4A90D9'"
+                        style="border: 1px solid rgba(74,144,217,0.3);"
+                        (click)="onSelectInternship(item.internshipId || item.InternshipId); $event.stopPropagation()">
+                  <i class="bi" [class.bi-eye-fill]="selectedId !== (item.internshipId || item.InternshipId)" [class.bi-eye-slash-fill]="selectedId === (item.internshipId || item.InternshipId)"></i>
+                  <span class="ms-1">{{ selectedId === (item.internshipId || item.InternshipId) ? 'Hide Logs' : 'View Responses' }}</span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <div *ngIf="selectedId" class="card rounded-4 border-0 animate-fade mt-4" style="background-color:#1B2A3B; border-top: 4px solid #4A90D9 !important; box-shadow: 0 8px 30px rgba(0,0,0,0.25);">
+    <div class="card-header border-0 px-4 pt-4 pb-2 d-flex flex-wrap align-items-center justify-content-between gap-3" style="background:transparent;">
+      <div>
+        <span class="text-white-50 small font-monospace text-uppercase" style="font-size:0.65rem; letter-spacing:0.5px;">EVALUATION WORKSPACE LOGS OUTPUT</span>
+        <h5 class="fw-bold mb-0 mt-0.5 text-white">
+          <i class="bi bi-chat-square-quote-fill text-info me-2"></i>Responses for: <span style="color:#4A90D9;">{{ getInternshipById(selectedId)?.title }}</span>
+        </h5>
+      </div>
+
+      <div *ngIf="!loadingFeedbacks && feedbacks.length > 0" class="d-flex align-items-center gap-3 flex-wrap">
+        <div class="d-flex align-items-center gap-1.5 bg-dark bg-opacity-40 p-2 rounded-3 border border-secondary border-opacity-20">
+          <span class="text-white-50 small me-1">Mean Score:</span>
+          <i *ngFor="let star of getStarArray(avgRating(feedbacks))" class="bi bi-star-fill text-warning" style="font-size: 0.8rem;"></i>
+          <span class="fw-bold ms-1 text-warning small">{{ avgRating(feedbacks) }} / 5</span>
+        </div>
+        <span class="badge rounded-pill px-3 py-2 text-info" style="background:rgba(74,144,217,0.15); font-size:0.75rem;">
+          {{ feedbacks.length }} Response Record{{ feedbacks.length !== 1 ? 's' : '' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="card-body px-4 pb-4 pt-2">
+      <div *ngIf="loadingFeedbacks" class="text-center py-4">
+        <div class="spinner-border text-info" role="status"></div>
+        <p class="mt-3 text-white-50 small font-monospace">Mapping historical dataset rows stream...</p>
+      </div>
+
+      <div *ngIf="!loadingFeedbacks && feedbacks.length === 0" class="text-center py-5 text-white-50 bg-dark bg-opacity-20 rounded-4 border border-secondary border-opacity-10 m-2">
+        <i class="bi bi-chat-slash-fill fs-2 d-block mb-2 text-muted" style="opacity:0.4;"></i>
+        <h6 class="text-white fw-bold">No submissions registered yet</h6>
+        <p class="small text-white-50 m-0 mt-1">Feedback entries submitted by enrolled students will automatically render in real time here.</p>
+      </div>
+
+      <div *ngIf="!loadingFeedbacks && feedbacks.length > 0" class="row g-3 mt-1">
+        <div *ngFor="let fb of feedbacks" class="col-12 col-md-6 col-xl-4">
+          <div class="rounded-4 p-4 h-100 d-flex flex-column transition-all hover-card-lift shadow-sm" style="background:rgba(13,27,42,0.6); border:1px solid #2a3f55;">
+
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 fw-bold border border-info border-opacity-30" style="width:38px; height:38px; background:rgba(74,144,217,0.15); color:#4A90D9; font-size:.85rem;">
+                {{ (fb.student?.fullName || fb.studentName || '?').charAt(0).toUpperCase() }}
+              </div>
+              <div class="overflow-hidden">
+                <div class="fw-bold text-white text-truncate" style="font-size:.92rem;">
+                  {{ fb.student?.fullName || fb.studentName || 'Anonymous Intern' }}
+                </div>
+                <div class="text-white-50 text-truncate small font-sans mt-0.5" style="font-size:.75rem;">
+                  <i class="bi bi-building me-1 opacity-70"></i>{{ fb.student?.college || fb.college || 'Verified Profile' }}
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-1 mb-3 bg-black bg-opacity-20 px-2.5 py-1 rounded-pill align-self-start border border-secondary border-opacity-10">
+              <i *ngFor="let star of getStarArray(fb.rating || fb.Rating)" class="bi bi-star-fill text-warning" style="font-size:.78rem;"></i>
+              <span class="text-white-50 font-monospace small ms-1" style="font-size: 0.72rem;">{{ fb.rating || fb.Rating }}.0 / 5.0</span>
+            </div>
+
+            <p class="text-white-50 small mb-4 lh-base flex-grow-1" style="font-style:italic;">
+              "{{ fb.comment || fb.Comment }}"
+            </p>
+
+            <div class="text-white-50 mt-auto pt-1" style="font-size:.72rem; border-top:1px solid rgba(42,63,85,0.6);">
+              <i class="bi bi-calendar-event me-1 text-info"></i>Logged: {{ (fb.submittedAt || fb.SubmittedAt) | date:'dd MMM yyyy, hh:mm a' }}
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,41 @@
+<div class="dashboard-content">
+  <h1 class="admin-title">Admin Dashboard</h1>
+
+  @if (!loading) {
+    <!-- Stat Cards Grid -->
+    <div class="stats-grid">
+      <!-- Total Students -->
+      <div class="stat-card">
+        <h3 class="stat-label">Total Students</h3>
+        <div class="stat-number">{{ stats.students }}</div>
+      </div>
+
+      <!-- Total Internships -->
+      <div class="stat-card">
+        <h3 class="stat-label">Total Internships</h3>
+        <div class="stat-number">{{ stats.internships }}</div>
+      </div>
+
+      <!-- Total Applications -->
+      <div class="stat-card">
+        <h3 class="stat-label">Total Applications</h3>
+        <div class="stat-number">{{ stats.total }}</div>
+      </div>
+
+      <!-- Accepted Applications -->
+      <div class="stat-card">
+        <h3 class="stat-label">Accepted Applications</h3>
+        <div class="stat-number">{{ stats.accepted }}</div>
+      </div>
+    </div>
+  }
+
+  @if (loading) {
+    <div class="loading-container">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p>Loading dashboard data...</p>
+    </div>
+  }
+</div>

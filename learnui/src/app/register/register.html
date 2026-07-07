@@ -1,0 +1,150 @@
+<div class="container-fluid min-vh-100 p-3 p-md-5 d-flex align-items-center justify-content-center" style="background-color:#d9f0f9;">
+  <div class="row g-0 h-100">
+
+    <!-- ── Left Dark Panel ─────────────────────────────── -->
+    <div class="col-lg-4 text-white d-none d-lg-flex flex-column justify-content-between p-5 position-relative" style="background:linear-gradient(160deg,#1a233a 0%,#2d3f6b 100%);">
+      <div class="position-absolute top-0 start-0 w-100 h-100 opacity-25"
+           style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 20px 20px;">
+      </div>
+
+      <div class="position-relative z-1">
+        <div class="d-inline-flex align-items-center gap-2 mb-4">
+          <div class="rounded bg-primary text-white p-2 d-flex justify-content-center align-items-center">
+            <i class="bi bi-heptagon fs-4"></i>
+          </div>
+          <h4 class="fw-bold mb-0">InternConnect</h4>
+        </div>
+
+        <h2 class="fw-bold mt-5 mb-3">Set Up Your Academic Profile</h2>
+        <p class="text-white-50 small">
+          Please provide accurate CGPA and backlog statuses. The system
+          uses these metrics to dynamically screen eligibility for available
+          internship slots.
+        </p>
+      </div>
+
+      <div class="position-relative z-1 mt-auto">
+        <p class="mb-0 small text-white-50">
+          <i class="bi bi-shield-check me-2 text-success"></i> Verification engine active
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Right Form Panel ────────────────────────────── -->
+    <div class="col-lg-8 bg-white d-flex justify-content-center align-items-center p-4 overflow-y-auto h-100">
+      <div class="w-100" style="max-width: 600px;">
+
+        <div class="mb-4">
+          <h2 class="fw-bold mb-1">Create Student Profile</h2>
+          <p class="text-muted small">Join the platform to access available tracks.</p>
+        </div>
+
+        @if (errorMessage) {
+          <div class="alert alert-danger border-0 small rounded-3 p-3 mb-3 shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+          </div>
+        }
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+          <div class="row g-3">
+
+            <!-- Full Name + Email -->
+            <div class="col-md-6">
+              <label for="fullName" class="form-label fw-semibold small mb-1">Full Name</label>
+              <input type="text" class="form-control bg-light py-2" id="fullName" formControlName="fullName"
+                     placeholder="John Doe"
+                     [class.is-invalid]="f('fullName')?.touched && f('fullName')?.invalid">
+              <div class="invalid-feedback">Full name is required.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="email" class="form-label fw-semibold small mb-1">Email Address</label>
+              <input type="email" class="form-control bg-light py-2" id="email" formControlName="email"
+                     placeholder="john@college.edu"
+                     [class.is-invalid]="f('email')?.touched && f('email')?.invalid">
+              <div class="invalid-feedback">Please enter a valid email.</div>
+            </div>
+
+            <!-- Password -->
+            <div class="col-12">
+              <label for="password" class="form-label fw-semibold small mb-1">Password</label>
+              <input type="password" class="form-control bg-light py-2" id="password" formControlName="password"
+                     placeholder="••••••••"
+                     [class.is-invalid]="f('password')?.touched && f('password')?.invalid">
+              <div class="invalid-feedback">Password must be at least 6 characters.</div>
+            </div>
+
+            <!-- College -->
+            <div class="col-12">
+              <label for="college" class="form-label fw-semibold small mb-1">College / Institution</label>
+              <input type="text" class="form-control bg-light py-2" id="college" formControlName="college"
+                     placeholder="Enter full college name"
+                     [class.is-invalid]="f('college')?.touched && f('college')?.invalid">
+              <div class="invalid-feedback">College name is required.</div>
+            </div>
+
+            <!-- Academic Stream -->
+            <div class="col-12">
+              <label for="department" class="form-label fw-semibold small mb-1">Academic Stream</label>
+              <select class="form-select bg-light py-2" id="department" formControlName="department">
+                @for (branch of branches; track branch) {
+                  <option [value]="branch">{{ branch }}</option>
+                }
+              </select>
+            </div>
+
+            <!-- Year of Study -->
+            <div class="col-12">
+              <label for="year" class="form-label fw-semibold small mb-1">Year of Study</label>
+              <select class="form-select bg-light py-2" id="year" formControlName="year">
+                @for (y of years; track y) {
+                  <option [value]="y">Year {{ y }}</option>
+                }
+              </select>
+            </div>
+
+            <!-- CGPA + Backlogs -->
+            <div class="col-md-6">
+              <label for="cgpa" class="form-label fw-semibold small mb-1">Current CGPA</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-award text-muted"></i></span>
+                <input type="number" step="0.01" min="0" max="10" class="form-control bg-light py-2"
+                       id="cgpa" formControlName="cgpa" placeholder="0.00"
+                       [class.is-invalid]="f('cgpa')?.touched && f('cgpa')?.invalid">
+                <div class="invalid-feedback">Enter CGPA between 0 and 10.</div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="backlogs" class="form-label fw-semibold small mb-1">Active Backlogs</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-exclamation-triangle text-muted"></i></span>
+                <input type="number" min="0" class="form-control bg-light py-2"
+                       id="backlogs" formControlName="backlogs" placeholder="0"
+                       [class.is-invalid]="f('backlogs')?.touched && f('backlogs')?.invalid">
+                <div class="invalid-feedback">Enter 0 or more.</div>
+              </div>
+            </div>
+
+          </div>
+
+          <button type="submit" class="btn btn-dark w-100 py-2 mt-4 mb-3 fw-bold rounded-3 shadow-sm"
+                  [disabled]="isLoading">
+            @if (isLoading) {
+              <span class="spinner-border spinner-border-sm me-2"></span> Registering...
+            } @else {
+              Complete Registration &amp; Enter
+            }
+          </button>
+
+          <p class="text-center text-muted small mb-0">
+            Already have a profile?
+            <a routerLink="/login" class="fw-bold text-dark text-decoration-none border-bottom border-dark pb-1">Sign In</a>
+          </p>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>

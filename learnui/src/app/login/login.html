@@ -1,0 +1,145 @@
+<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center p-3"
+     style="background-color:#d9f0f9;">
+
+  <div class="row g-0 w-100 shadow-sm overflow-hidden bg-white"
+       style="max-width:900px; border-radius:2rem;">
+
+    <!-- Left branding panel -->
+    <div class="col-lg-5 d-none d-lg-flex flex-column justify-content-between p-5"
+         style="background:linear-gradient(160deg,#1a233a 0%,#2d3f6b 100%);">
+
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-5">
+          <div class="rounded-circle d-flex justify-content-center align-items-center"
+               style="width:36px;height:36px;border:2px solid rgba(255,255,255,0.4);">
+            <div class="rounded-circle bg-white" style="width:14px;height:14px;"></div>
+          </div>
+          <span class="fw-bold text-white fs-5">InternConnect</span>
+        </div>
+
+        <h2 class="text-white fw-bold lh-sm mb-3">
+          Land your dream<br>internship today.
+        </h2>
+        <p class="text-white-50 small mb-5">
+          Smart eligibility matching, study resources, and real-time application tracking — all in one place.
+        </p>
+
+        <div class="d-flex flex-column gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                 style="width:32px;height:32px;background:rgba(255,255,255,0.1);">
+              <i class="bi bi-check2 text-white"></i>
+            </div>
+            <span class="text-white-50 small">CGPA & backlog based eligibility</span>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                 style="width:32px;height:32px;background:rgba(255,255,255,0.1);">
+              <i class="bi bi-check2 text-white"></i>
+            </div>
+            <span class="text-white-50 small">Classroom & study materials access</span>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                 style="width:32px;height:32px;background:rgba(255,255,255,0.1);">
+              <i class="bi bi-check2 text-white"></i>
+            </div>
+            <span class="text-white-50 small">Completion certificates</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-white-50 small mb-0">© 2025 InternConnect</p>
+    </div>
+
+    <!-- Right login form -->
+    <div class="col-lg-7 p-5 d-flex flex-column justify-content-center">
+
+      <!-- Mobile logo -->
+      <div class="d-flex d-lg-none align-items-center gap-2 mb-4">
+        <div class="rounded-circle d-flex justify-content-center align-items-center"
+             style="width:32px;height:32px;border:2px solid #1a233a;">
+          <div class="rounded-circle bg-dark" style="width:12px;height:12px;"></div>
+        </div>
+        <span class="fw-bold fs-5">InternConnect</span>
+      </div>
+
+      <h2 class="fw-bold mb-1">Welcome Back</h2>
+      <p class="text-muted small mb-4">Please enter your details to sign in.</p>
+
+      <!-- Success alert -->
+      @if (successMessage) {
+        <div class="alert border-0 rounded-3 d-flex align-items-center gap-2 mb-3"
+             style="background:#e8f5e9; color:#2e7d32;">
+          <i class="bi bi-check-circle-fill"></i> {{ successMessage }}
+        </div>
+      }
+
+      <!-- Error alert -->
+      @if (errorMessage) {
+        <div class="alert border-0 rounded-3 d-flex align-items-center gap-2 mb-3"
+             style="background:#fde8e8; color:#c62828;">
+          <i class="bi bi-exclamation-triangle-fill"></i> {{ errorMessage }}
+        </div>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+        <!-- Email -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Email Address</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-envelope text-muted"></i>
+            </span>
+            <input type="email" id="email"
+                   class="form-control bg-light border-start-0"
+                   formControlName="email"
+                   placeholder="you@example.com"
+                   [class.is-invalid]="loginForm.get('email')?.touched && loginForm.get('email')?.invalid">
+            <div class="invalid-feedback">Please enter a valid email.</div>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="form-label fw-semibold small mb-0">Password</label>
+          </div>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-lock text-muted"></i>
+            </span>
+            <input type="password" id="password"
+                   class="form-control bg-light border-start-0"
+                   formControlName="password"
+                   placeholder="••••••••"
+                   [class.is-invalid]="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">
+            <div class="invalid-feedback">Password must be at least 6 characters.</div>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" id="signin-btn"
+                class="btn w-100 py-2 fw-bold rounded-3 mb-3 text-white"
+                style="background-color:#1a233a;"
+                [disabled]="isLoading">
+          @if (isLoading) {
+            <span class="spinner-border spinner-border-sm me-2"></span>Signing in...
+          } @else {
+            Sign In
+          }
+        </button>
+
+        <p class="text-center text-muted small mb-0">
+          Don't have an account?
+          <a routerLink="/register" class="fw-bold text-decoration-none" style="color:#1a233a;">
+            Create profile
+          </a>
+        </p>
+
+      </form>
+    </div>
+
+  </div>
+</div>

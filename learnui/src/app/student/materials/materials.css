@@ -1,0 +1,121 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Playfair+Display:wght@700;800&display=swap');
+
+/* ── DYNAMIC SUBHEADER SELECTION TABS STYLING ────────────────────────────── */
+.custom-classroom-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 0.65rem 1.25rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #64748b;
+  position: relative;
+  border-radius: 0px;
+  transition: color 0.15s ease-in-out;
+}
+.custom-classroom-tab-btn:hover {
+  color: #1a233a;
+}
+.custom-classroom-tab-btn.tab-selected {
+  color: #0d8ca1;
+}
+.custom-classroom-tab-btn.tab-selected::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background-color: #0d8ca1;
+  border-radius: 3px 3px 0 0;
+}
+
+/* ── SIDEBAR MULTI-TRACK SELECTION ITEM ELEMENTS ────────────────────────── */
+.track-item-btn {
+  background: transparent;
+  border: 1px solid #f1f5f9 !important;
+}
+.track-item-btn:hover {
+  background: #f8fafc;
+  transform: translateX(2px);
+}
+.track-item-selected {
+  background: #1a233a !important;
+  box-shadow: 0 4px 12px rgba(26, 35, 58, 0.12);
+  border-color: #1a233a !important;
+}
+
+/* ── 🚀 ROADMAP GRAPHICS CONNECTOR LINE ──────────────────────────────────── */
+.roadmap-timeline::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  bottom: 20px;
+  left: 11px;
+  width: 2px;
+  background: #cbd5e1;
+}
+.roadmap-node:last-child {
+  padding-bottom: 0px !important;
+}
+.node-badge {
+  left: -2px;
+  top: 18px;
+  width: 28px;
+  height: 28px;
+  z-index: 10;
+  transition: transform 0.15s ease-in-out;
+}
+.node-badge:hover {
+  transform: scale(1.15);
+}
+.timeline-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.timeline-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.03) !important;
+}
+
+/* ── TEXT MANIPULATION & ANIMATION UTILITIES ─────────────────────────────── */
+.completed-text-strike {
+  text-decoration: line-through;
+  color: #94a3b8;
+}
+.animation-progress-move {
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.animate-fade {
+  animation: modalViewFadeIn 0.22s ease-out forwards;
+}
+@keyframes modalViewFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── 🎯 NEW: LIVE ASSESSMENT EXAM SELECTION CARDS STYLING ────────────────── */
+.option-select-row {
+  background-color: #fafafa;
+  border-color: #e2e8f0 !important;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: all 0.15s ease-in-out;
+}
+.option-select-row:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1 !important;
+}
+.selected-quiz-opt {
+  background-color: #ecfeff !important;
+  border-color: #0d8ca1 !important;
+  box-shadow: inset 0 0 0 1px #0d8ca1;
+  color: #083344 !important;
+  font-weight: 600;
+}
+.selected-quiz-opt .badge {
+  background-color: #0d8ca1 !important;
+  color: #ffffff !important;
+  border-color: #0d8ca1 !important;
+}
+.cursor-pointer {
+  cursor: pointer;
+}

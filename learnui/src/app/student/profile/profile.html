@@ -1,0 +1,80 @@
+<div class="container-fluid vh-100 p-2 p-md-4" style="background-color:#d9f0f9;">
+  <div class="row g-0 h-100 bg-white shadow-sm overflow-hidden" style="border-radius:2rem;">
+    <aside class="col-lg-2 d-flex flex-column p-4 border-end">
+      <div class="mb-5 d-flex align-items-center gap-2">
+        <div class="rounded-circle d-flex justify-content-center align-items-center" style="width:35px;height:35px;border:2px solid #000;"><div class="rounded-circle bg-primary" style="width:15px;height:15px;"></div></div>
+        <h5 class="fw-bold mb-0">InternConnect</h5>
+      </div>
+      <nav class="nav flex-column gap-3 mb-auto">
+        <a routerLink="/student-dashboard" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-grid fs-5"></i> Dashboard</a>
+        <a routerLink="/student/internships" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-folder-fill fs-5"></i> Internships</a>
+        <a routerLink="/student/applications" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-calendar fs-5"></i> My Status</a>
+        <a routerLink="/student/materials" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-book fs-5"></i> Classroom</a>
+        <a routerLink="/student/feedback" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-chat-left fs-5"></i> Feedback</a>
+        <a routerLink="/student/profile" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2 text-dark fw-bold" style="color:#888;"><i class="bi bi-person fs-5"></i> Profile</a>
+      </nav>
+      <div class="mt-auto d-flex align-items-center gap-2 pt-3">
+        <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center fw-bold" style="width:35px;height:35px;">{{ userName.charAt(0).toUpperCase() }}</div>
+        <div class="overflow-hidden flex-grow-1"><h6 class="mb-0 small fw-bold text-truncate">{{ userName }}</h6><small class="text-muted" style="font-size:.7rem;">Student</small></div>
+        <button class="btn btn-link p-0 text-muted" (click)="logout()"><i class="bi bi-box-arrow-right"></i></button>
+      </div>
+    </aside>
+
+    <main class="col-lg-10 p-4 p-lg-5 overflow-auto h-100">
+      <h2 class="fw-bold mb-1">My Profile</h2>
+      <p class="text-muted small mb-4">Keep your academic details up to date to see eligible internships</p>
+
+      @if (successMsg) {
+        <div class="alert alert-success border-0 rounded-3 mb-3"><i class="bi bi-check-circle-fill me-2"></i>{{ successMsg }}</div>
+      }
+      @if (errorMsg) {
+        <div class="alert alert-danger border-0 rounded-3 mb-3"><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMsg }}</div>
+      }
+
+      @if (isLoading) {
+        <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+      } @else {
+        <form [formGroup]="profileForm" (ngSubmit)="onSave()">
+          <div class="row g-4" style="max-width:700px;">
+            <div class="col-12">
+              <label class="form-label fw-semibold">Full Name</label>
+              <input class="form-control" formControlName="fullName" [class.is-invalid]="profileForm.get('fullName')?.touched && profileForm.get('fullName')?.invalid">
+              <div class="invalid-feedback">Full name is required.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">College / University</label>
+              <input class="form-control" formControlName="college" [class.is-invalid]="profileForm.get('college')?.touched && profileForm.get('college')?.invalid">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Department</label>
+              <input class="form-control" formControlName="department">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Year of Study</label>
+              <select class="form-select" formControlName="year">
+                <option [value]="1">1st Year</option>
+                <option [value]="2">2nd Year</option>
+                <option [value]="3">3rd Year</option>
+                <option [value]="4">4th Year</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">CGPA</label>
+              <input type="number" step="0.01" min="0" max="10" class="form-control" formControlName="cgpa" placeholder="e.g. 8.5">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Active Backlogs</label>
+              <input type="number" min="0" class="form-control" formControlName="backlogs">
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-dark rounded-pill px-4 py-2" [disabled]="isSaving">
+                @if (isSaving) { <span class="spinner-border spinner-border-sm me-2"></span> }
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </form>
+      }
+    </main>
+  </div>
+</div>

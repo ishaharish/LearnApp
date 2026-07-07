@@ -1,0 +1,111 @@
+<div class="container-fluid vh-100 p-2 p-md-4" style="background-color:#d9f0f9;">
+  <div class="row g-0 h-100 bg-white shadow-sm overflow-hidden" style="border-radius:2rem;">
+    
+    <aside class="col-lg-2 d-flex flex-column p-4 border-end">
+      <div class="mb-5 d-flex align-items-center gap-2">
+        <div class="rounded-circle d-flex justify-content-center align-items-center" style="width:35px;height:35px;border:2px solid #000;">
+          <div class="rounded-circle bg-primary" style="width:15px;height:15px;"></div>
+        </div>
+        <h5 class="fw-bold mb-0">InternConnect</h5>
+      </div>
+      <nav class="nav flex-column gap-3 mb-auto">
+        <a routerLink="/student-dashboard" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-grid fs-5"></i> Dashboard</a>
+        <a routerLink="/student/internships" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-folder-fill fs-5"></i> Internships</a>
+        <a routerLink="/student/applications" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-calendar fs-5"></i> My Status</a>
+        <a routerLink="/student/materials" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-book fs-5"></i> Classroom</a>
+        <a routerLink="/student/feedback" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2 text-dark fw-bold" style="color:#888;"><i class="bi bi-chat-left fs-5"></i> Feedback</a>
+        <a routerLink="/student/profile" class="nav-link px-0 small fw-semibold d-flex align-items-center gap-2" style="color:#888;"><i class="bi bi-person fs-5"></i> Profile</a>
+      </nav>
+      <div class="mt-auto d-flex align-items-center gap-2 pt-3">
+        <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center fw-bold" style="width:35px;height:35px;">{{ userName.charAt(0).toUpperCase() }}</div>
+        <div class="overflow-hidden flex-grow-1">
+          <h6 class="mb-0 small fw-bold text-truncate">{{ userName }}</h6>
+          <small class="text-muted" style="font-size:.7rem;">Student</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="col-lg-10 p-4 p-lg-5 overflow-auto h-100" style="background: #f8fafc;">
+      <h2 class="fw-bold mb-1">Feedback</h2>
+      <p class="text-muted small mb-4">Share your experience for completed internships</p>
+
+      <div *ngIf="successMsg" class="alert alert-success border-0 rounded-3 mb-3">
+        <i class="bi bi-check-circle-fill me-2"></i>{{ successMsg }}
+      </div>
+      <div *ngIf="errorMsg" class="alert alert-danger border-0 rounded-3 mb-3">
+        <i class="bi bi-exclamation-triangle-fill"></i>{{ errorMsg }}
+      </div>
+
+      <div *ngIf="isLoading" class="text-center py-5">
+        <div class="spinner-border text-primary"></div>
+      </div>
+
+      <div *ngIf="!isLoading">
+        
+        <div *ngIf="!selectedApp">
+          <div *ngIf="applications.length === 0" class="text-center py-5 text-muted bg-white rounded-4 border p-4 shadow-sm" style="max-width:600px;">
+            <i class="bi bi-chat-square-text fs-1 d-block mb-3 text-secondary" style="opacity: 0.5;"></i>
+            <h5 class="fw-bold text-dark">No feedback profiles active</h5>
+            <p class="small text-muted">You will be able to share feedback once your active internship track is verified and approved.</p>
+          </div>
+
+          <div class="d-flex flex-column gap-3" style="max-width:600px;">
+            <div *ngFor="let app of applications" class="card border-0 shadow-sm" style="border-radius:1.25rem; cursor:pointer;" (click)="selectApp(app)">
+              <div class="card-body p-4 d-flex align-items-center gap-3">
+                <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#f0f4ff;">
+                  <i class="bi bi-briefcase-fill fs-4 text-primary"></i>
+                </div>
+                <div class="flex-grow-1">
+                  <h6 class="fw-bold mb-0 text-dark">{{ app.internship?.title }}</h6>
+                  <small class="text-muted">{{ app.internship?.domain }}</small>
+                </div>
+                <i class="bi bi-chevron-right text-muted"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="selectedApp" style="max-width:560px;" class="animate-fade">
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <button class="btn btn-link p-0 text-dark text-decoration-none shadow-none" (click)="selectedApp = null">
+              <i class="bi bi-arrow-left fs-5"></i>
+            </button>
+            <div>
+              <h5 class="fw-bold mb-0 text-dark">{{ selectedApp.internship?.title }}</h5>
+              <small class="text-muted">{{ selectedApp.internship?.domain }}</small>
+            </div>
+          </div>
+
+          <form [formGroup]="feedbackForm" (ngSubmit)="submitFeedback()">
+            
+            <div class="mb-4">
+              <label class="form-label fw-semibold text-secondary small">Rating (1–5 stars)</label>
+              <div class="d-flex gap-3 align-items-center text-warning">
+                <i *ngFor="let star of stars(5); let idx = index" class="bi fs-2 cursor-pointer"
+                   [class.bi-star-fill]="feedbackForm.get('rating')!.value > idx" 
+                   [class.bi-star]="feedbackForm.get('rating')!.value <= idx"
+                   (click)="feedbackForm.patchValue({rating: idx + 1})" style="cursor:pointer;"></i>
+                <span class="text-muted small">({{ feedbackForm.get('rating')!.value }} / 5)</span>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold text-secondary small">Your Comments</label>
+              <textarea class="form-control rounded-4 p-3 shadow-none border" rows="5" formControlName="comment"
+                        placeholder="Share your overall experience, what you learnt, and any suggestions..."
+                        [class.is-invalid]="feedbackForm.get('comment')?.touched && feedbackForm.get('comment')?.invalid"></textarea>
+              <div class="invalid-feedback fw-semibold">Please write at least 10 characters in your comments area.</div>
+            </div>
+
+            <button type="submit" class="btn btn-dark rounded-pill px-5 py-2.5 fw-bold shadow-sm" [disabled]="isSaving || feedbackForm.invalid">
+              <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-2" role="status"></span>
+              Submit Feedback
+            </button>
+            
+          </form>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>

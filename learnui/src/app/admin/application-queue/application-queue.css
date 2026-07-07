@@ -1,0 +1,120 @@
+/* ==========================================================================
+   🏛️ APPLICATIONS DEPLOYMENT MATRIX CONTAINER DESIGN OVERRIDES
+   ========================================================================== */
+
+/* Main Table Structure Layout Elements */
+.custom-operations-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 8px; /* Gives table rows a micro-gap spacing for better readability */
+  background: transparent !important;
+}
+
+/* 📌 CRITICAL FIX: High-Visibility Table Headings Typography */
+.custom-operations-table thead th {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 700 !important; /* Bold headings */
+  color: #94a3b8 !important; /* Light slate for column titles against dark headers */
+  letter-spacing: 0.75px;
+  padding: 14px 16px !important;
+  font-size: 0.78rem !important;
+  text-transform: uppercase;
+  border: none !important;
+}
+
+/* 📌 CRITICAL FIX: Deep Contrast Table Body Typography Configuration */
+.custom-operations-table tbody tr {
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s ease-in-out;
+}
+
+.custom-operations-table tbody tr:hover {
+  background-color: #f8fafc !important; /* Extremely soft hover highlight */
+  transform: scale(1.002);
+}
+
+.custom-operations-table tbody td {
+  padding: 16px !important;
+  border: none !important;
+  font-family: 'Inter', system-ui, sans-serif;
+  /* Dark Slate for pristine text contrast visibility */
+  color: #1e293b !important; 
+  font-size: 0.88rem !important;
+  font-weight: 600 !important; /* Step up thickness from normal to semi-bold */
+}
+
+/* Specific Metadata Column Colors Override */
+.custom-operations-table tbody td .text-white-50 {
+  color: #64748b !important; /* Swapped white-50 transparency out for solid Slate Gray */
+  font-weight: 500 !important;
+  font-size: 0.78rem;
+}
+
+.custom-operations-table tbody td.text-white-50 {
+  color: #334155 !important; /* Clear dark gray for college names/dates */
+  font-weight: 500 !important;
+}
+
+/* 🏷️ CRISP BADGE AND COMPARISON SPECIFICATIONS STYLES */
+.metrics-pass {
+  background-color: #dcfce7 !important; /* Deep light green fill */
+  color: #15803d !important; /* Dark pine text contrast */
+  border: 1px solid #bbf7d0 !important;
+  font-weight: 700 !important;
+  border-radius: 6px;
+}
+
+.metrics-fail {
+  background-color: #fee2e2 !important; /* Deep light red fill */
+  color: #b91c1c !important; /* Crimson text contrast */
+  border: 1px solid #fecaca !important;
+  font-weight: 700 !important;
+  border-radius: 6px;
+}
+
+/* Tab filter button design tweaks */
+.btn-active-warning { background-color: #f59e0b !important; color: #000000 !important; font-weight: 700 !important; }
+.btn-active-success { background-color: #10b981 !important; color: #ffffff !important; font-weight: 700 !important; }
+.btn-active-info    { background-color: #06b6d4 !important; color: #ffffff !important; font-weight: 700 !important; }
+.btn-active-danger  { background-color: #ef4444 !important; color: #ffffff !important; font-weight: 700 !important; }
+
+/* Action Buttons Polishing */
+.btn-action-success {
+  background-color: #effdf4 !important;
+  color: #16a34a !important;
+  border: 1px solid #bbf7d0 !important;
+  font-weight: 700 !important;
+  transition: all 0.2s;
+}
+.btn-action-success:hover {
+  background-color: #16a34a !important;
+  color: #ffffff !important;
+}
+
+.btn-action-danger {
+  background-color: #fef2f2 !important;
+  color: #dc2626 !important;
+  border: 1px solid #fecaca !important;
+  font-weight: 700 !important;
+  transition: all 0.2s;
+}
+.btn-action-danger:hover {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+.btn-action-info {
+  background-color: #ecfeff !important;
+  color: #0891b2 !important;
+  border: 1px solid #c5f6fa !important;
+  font-weight: 700 !important;
+}
+
+.animate-fade {
+  animation: adminQueueSlideIn 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes adminQueueSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}

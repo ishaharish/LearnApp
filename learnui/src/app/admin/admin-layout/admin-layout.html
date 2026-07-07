@@ -1,0 +1,40 @@
+<div class="admin-dashboard-container">
+  <!-- Sidebar Navigation -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <h2>InternshipHub</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+      </a>
+      <a routerLink="/admin/internships" routerLinkActive="active" class="nav-item">
+        <i class="bi bi-briefcase"></i>
+        <span>Create Internship</span>
+      </a>
+      <a routerLink="/admin/applications" routerLinkActive="active" class="nav-item">
+        <i class="bi bi-file-earmark"></i>
+        <span>Applications</span>
+      </a>
+      <a routerLink="/admin/materials" routerLinkActive="active" class="nav-item">
+        <i class="bi bi-book"></i>
+        <span>Materials</span>
+      </a>
+      <a routerLink="/admin/feedback" routerLinkActive="active" class="nav-item">
+        <i class="bi bi-chat-dots"></i>
+        <span>Feedback</span>
+      </a>
+      <a (click)="logout()" class="nav-item logout-btn">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Logout</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="admin-main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

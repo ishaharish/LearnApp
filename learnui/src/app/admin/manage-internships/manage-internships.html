@@ -1,0 +1,219 @@
+<div class="container fluid py-4 bg-light-gradient" style="background-color: #f8fafc; min-height: 100vh;">
+  
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="mt-2 text-muted">Loading procurement matrices...</p>
+  </div>
+
+  <div *ngIf="errorMsg" class="alert alert-danger rounded-4 border-0 shadow-sm" role="alert">
+    <i class="bi bi-exclamation-octagon-fill me-2"></i>{{ errorMsg }}
+  </div>
+
+  <div *ngIf="!isLoading && !errorMsg">
+    
+    <div *ngIf="selectedInternship === null" class="animate-fade">
+      
+      <div class="row g-4 mb-5">
+        <div class="col-12"> <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: 1.5rem; background: #ffffff;">
+            <h4 class="fw-bold text-dark mb-4 d-flex align-items-center gap-2" style="font-size: 1.2rem;">
+              <i class="bi bi-plus-square-fill text-primary"></i> Deploy Placement Track Listing
+            </h4>
+            
+            <form (ngSubmit)="createInternshipPost()" class="row g-3">
+              <div class="col-md-8">
+                <label class="form-label small fw-bold text-muted mb-1">Internship Title *</label>
+                <input type="text" [(ngModel)]="newInternship.title" name="title" class="form-control rounded-pill px-3 py-2 text-dark font-sans fw-semibold shadow-inner" placeholder="e.g., UI/UX Research & Design Intern" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted mb-1">Domain Classification</label>
+                <select [(ngModel)]="newInternship.domain" name="domain" class="form-select rounded-pill px-3 py-2 text-dark font-sans fw-semibold">
+                  <option>UI / UX Design</option>
+                  <option>Java / Backend</option>
+                  <option>Mobile / Flutter</option>
+                  <option>Cloud / DevOps</option>
+                  <option>Data Science</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-bold text-muted mb-1">Job Overview & Description Details *</label>
+                <textarea [(ngModel)]="newInternship.description" name="description" rows="3" class="form-control rounded-4 text-dark p-3" placeholder="Outline design blueprint parameters constraints, operational code rules lists, data logic layouts requirements..." required></textarea>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted mb-1">Minimum Track CGPA</label>
+                <input type="number" step="0.1" [(ngModel)]="newInternship.minCgpa" name="minCgpa" class="form-control rounded-pill px-3 py-2 text-dark font-sans fw-semibold" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted mb-1">Max Backlogs Limit</label>
+                <input type="number" [(ngModel)]="newInternship.maxBacklogs" name="maxBacklogs" class="form-control rounded-pill px-3 py-2 text-dark font-sans fw-semibold" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted mb-1">Duration Block Length</label>
+                <select [(ngModel)]="newInternship.duration" name="duration" class="form-select rounded-pill px-3 py-2 text-dark font-sans fw-semibold">
+                  <option>4 Weeks</option>
+                  <option>6 Weeks</option>
+                  <option>8 Weeks</option>
+                  <option>12 Weeks</option>
+                </select>
+              </div>
+
+              <div class="col-12 text-end pt-2">
+                <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 shadow-sm fw-bold">Publish Placement Track</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-4 pt-2">
+        <div>
+          <h3 class="fw-bold m-0 text-dark">Browse Active Internships</h3>
+          <p class="text-muted small m-0">Click any card to verify candidates or update placement status rosters</p>
+        </div>
+        <span class="badge bg-secondary rounded-pill px-3 py-2 font-monospace fs-6 shadow-sm">{{ internships.length }} Catalog entries</span>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4" *ngFor="let item of internships">
+          <div class="card h-100 p-3 clickable-catalog-card position-relative border-0 shadow-sm" 
+               (click)="selectRole(item)" 
+               style="border-radius: 16px;">
+            
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="badge bg-light text-primary fw-bold border px-2 py-1" style="font-size:0.65rem;">
+                {{ item.Domain || item.domain || 'General' }}
+              </span>
+              <span class="badge bg-dark text-white rounded-pill px-2 py-1 small" style="font-size:0.65rem;">
+                ⏳ {{ item.Duration || item.duration || 'Flexible' }}
+              </span>
+            </div>
+
+            <h5 class="fw-bold text-dark text-display-truncate mb-3 mt-1 flex-grow-1" style="font-size: 1.1rem; line-height: 1.4;">{{ item.Title || item.title }}</h5>
+            
+            <div class="small text-muted mb-4 font-monospace d-flex flex-column gap-1">
+              <div><i class="bi bi-star text-warning me-1"></i>Min CGPA: <span class="fw-bold text-dark">{{ item.MinCgpa || item.minCgpa || '0.0' }}</span></div>
+              <div><i class="bi bi-slash-circle text-danger me-1"></i>Max Backlogs: <span class="fw-bold text-dark">{{ item.MaxBacklogs !== undefined ? item.MaxBacklogs : item.maxBacklogs || '0' }}</span></div>
+            </div>
+
+            <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between small text-muted">
+              <span class="badge bg-primary-soft text-primary rounded-pill px-3 py-1 font-sans fw-bold"><i class="bi bi-people-fill me-1"></i>{{ item.candidateCount || 4 }} Candidates</span>
+              <button class="btn btn-link p-0 text-danger" (click)="deleteInternship(item.internshipId || item.InternshipId); $event.stopPropagation();"><i class="bi bi-trash3-fill"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="selectedInternship !== null" class="animate-fade">
+      
+      <div class="card shadow-sm border-0 p-4 p-md-5 bg-white mb-4" style="border-radius: 24px;">
+        <div class="d-flex align-items-center mb-4">
+          <button class="btn btn-outline-secondary d-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm" 
+                  (click)="selectedInternship = null" 
+                  style="font-size:0.85rem; font-weight:600;">
+            <i class="bi bi-arrow-left-circle-fill fs-5"></i> Back to Catalog Management
+          </button>
+        </div>
+
+        <div class="row g-4 border-bottom pb-4 mb-4">
+          <div class="col-12 col-md-8">
+            <span class="badge bg-light text-primary fw-bold border px-3 py-2 mb-2 fs-6 rounded-pill">
+              {{ selectedInternship.Domain || selectedInternship.domain }}
+            </span>
+            <h1 class="fw-bold text-dark mb-3 tracking-tight" style="font-size:2.2rem;">{{ selectedInternship.Title || selectedInternship.title }}</h1>
+            
+            <h5 class="fw-bold mt-4 text-secondary text-uppercase font-monospace" style="font-size:0.8rem; letter-spacing:0.5px;">Job Overview & Description Details:</h5>
+            <p class="text-muted lh-lg" style="font-size:1.05rem; max-width:760px;">
+              {{ selectedInternship.Description || selectedInternship.description || 'This full overview includes system API configurations, handling front-to-back logic integration workflows, and analyzing user experience layouts.' }}
+            </p>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <div class="p-4 bg-light shadow-inner h-100 d-flex flex-column justify-content-between" style="border-radius: 16px; border: 1px solid #e2e8f0;">
+              <div>
+                <h5 class="fw-bold mb-3 text-dark small text-uppercase font-monospace" style="letter-spacing:0.5px;">Requirements Checklist</h5>
+                <hr class="mt-0" />
+                <div class="mb-3">
+                  <small class="text-muted d-block small">Minimum Required CGPA</small>
+                  <span class="fw-bold fs-5 text-dark">⭐ {{ selectedInternship.MinCgpa || selectedInternship.minCgpa }}</span>
+                </div>
+                <div class="mb-3">
+                  <small class="text-muted d-block small">Allowed Backlog Count Threshold</small>
+                  <span class="fw-bold fs-5 text-dark">⚠️ Maximum {{ selectedInternship.MaxBacklogs !== undefined ? selectedInternship.MaxBacklogs : selectedInternship.maxBacklogs }} allowed</span>
+                </div>
+                <div class="mb-2">
+                  <small class="text-muted d-block small">Expected Core Duration</small>
+                  <span class="fw-bold fs-5 text-dark">📅 {{ selectedInternship.Duration || selectedInternship.duration }}</span>
+                </div>
+              </div>
+              </div>
+          </div>
+        </div>
+
+        <div class="pt-2 animate-fade">
+          <div class="mb-4">
+            <h4 class="fw-bold text-dark m-0" style="font-size:1.3rem;"><i class="bi bi-people text-info me-1"></i> Active Candidate Pipeline</h4>
+            <p class="text-muted small m-0">Vet profiles and dispatch email notifications directly from the validation grid</p>
+          </div>
+
+          <div *ngIf="isApplicantsLoading" class="text-center py-4">
+            <div class="spinner-border text-info small"></div>
+          </div>
+
+          <div *ngIf="!isApplicantsLoading && selectedApplicants.length === 0" class="text-center py-5 text-muted bg-light rounded-4 border">
+            <i class="bi bi-folder-x fs-1 d-block mb-2 text-secondary"></i>
+            <h6>No application tracking tokens match this position track yet.</h6>
+            <p class="small text-muted m-0">Candidate files populate automatically upon portal submissions.</p>
+          </div>
+
+          <div *ngIf="!isApplicantsLoading && selectedApplicants.length > 0" class="table-responsive">
+            <table class="table align-middle border-0 admin-roster-table">
+              <thead class="bg-light text-secondary small text-uppercase font-monospace">
+                <tr>
+                  <th class="border-0 px-4 py-3 rounded-start-4">Candidate Name</th>
+                  <th class="border-0 py-3">Email Contact</th>
+                  <th class="border-0 py-3 text-center">CGPA</th>
+                  <th class="border-0 py-3 text-center">Active Backlogs</th>
+                  <th class="border-0 py-3 text-center">Submission Date</th>
+                  <th class="border-0 py-3 text-center">Status Flag</th>
+                  <th class="border-0 px-4 py-3 text-end rounded-end-4">Administrative Action</th>
+                </tr>
+              </thead>
+              <tbody class="small text-dark font-sans fw-semibold">
+                <tr *ngFor="let student of selectedApplicants" class="custom-admin-table-row">
+                  <td class="px-4 py-3 text-dark fw-bold" style="font-size:0.9rem;">{{ student.studentName || 'Vetting Candidate' }}</td>
+                  <td class="text-muted font-monospace">{{ student.email }}</td>
+                  <td class="text-center"><span class="badge bg-light text-dark border px-2 py-1 fw-bold">{{ student.cgpa | number:'1.1-2' }}</span></td>
+                  <td class="text-center">
+                    <span class="badge rounded-pill px-3 py-1 font-monospace" 
+                          [class]="student.backlogs > 0 ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'">
+                      {{ student.backlogs }} Active
+                    </span>
+                  </td>
+                  <td class="text-center text-muted">{{ student.appliedAt | date:'dd MMM yyyy' }}</td>
+                  <td class="text-center">
+                    <span class="badge rounded-pill px-3 py-1 text-uppercase small" 
+                          [class.bg-success]="student.status === 'Accepted'"
+                          [class.bg-danger]="student.status === 'Rejected'"
+                          [class.bg-warning]="student.status !== 'Accepted' && student.status !== 'Rejected'">
+                      {{ student.status || 'Pending' }}
+                    </span>
+                  </td>
+                  <td class="px-4 text-end">
+                    <div class="d-inline-flex gap-2">
+                      <button *ngIf="student.status !== 'Accepted'" (click)="updateApplicationState(student.applicationId, 'Accepted')" class="btn btn-sm btn-outline-success rounded-pill px-3 font-sans fw-bold" style="font-size: 0.65rem;"><i class="bi bi-check2-circle me-1"></i> Accept</button>
+                      <button *ngIf="student.status !== 'Rejected'" (click)="updateApplicationState(student.applicationId, 'Rejected')" class="btn btn-sm btn-outline-danger rounded-pill px-3 font-sans fw-bold" style="font-size: 0.65rem;"><i class="bi bi-x-circle me-1"></i> Reject</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
